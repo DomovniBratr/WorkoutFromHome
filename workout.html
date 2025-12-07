@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Workout</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: #020617; color: #fff; max-width: 480px; margin: 0 auto; padding-bottom: 2rem; }
+        .header { position: sticky; top: 0; background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid #334155; padding: 1rem; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 0.75rem; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, #06b6d4, #2563eb); color: #000; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(6, 182, 212, 0.3); }
+        .btn:active { transform: translateY(0); }
+        .btn-icon { width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; background: #1e293b; border: none; border-radius: 0.75rem; color: #fff; cursor: pointer; transition: all 0.3s ease; }
+        .btn-icon:hover { background: #334155; transform: translateX(-2px); }
+        .btn-icon:active { transform: translateX(0); }
+        .card { background: rgba(15, 23, 42, 0.5); border: 1px solid #334155; border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .stat-item { text-align: center; padding: 0.75rem; background: rgba(30, 41, 59, 0.5); border-radius: 0.75rem; transition: all 0.3s ease; }
+        .stat-item:hover { transform: scale(1.05); background: rgba(6, 182, 212, 0.1); }
+        .exercise-item { padding: 1rem; background: rgba(30, 41, 59, 0.5); border: 1px solid #334155; border-radius: 0.75rem; margin-bottom: 1rem; transition: all 0.3s ease; }
+        .exercise-item:hover { border-color: #06b6d4; }
+        .exercise-item.completed { background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.3); }
+        .control-box { background: rgba(15, 23, 42, 0.5); border-radius: 0.5rem; padding: 0.5rem; text-align: center; }
+        .control-buttons button { background: none; border: none; color: #fff; cursor: pointer; font-size: 1.25rem; transition: all 0.2s ease; padding: 0.25rem 0.5rem; }
+        .control-buttons button:hover { color: #06b6d4; transform: scale(1.2); }
+        .control-buttons button:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <button class="btn-icon" onclick="history.back()">←</button>
+            <div style="flex: 1; text-align: center;">
+                <h1 id="workoutTitle" style="font-size: 1.25rem; font-weight: 700;">Workout</h1>
+                <p id="workoutSubtitle" style="font-size: 0.75rem; color: #94a3b8;"></p>
+            </div>
+            <div id="timer" style="font-size: 1.5rem; font-weight: 700; color: #22d3ee;">00:00</div>
+        </div>
+        <div id="progressBar" style="margin-top: 1rem; display: none;">
+            <div style="display: flex; justify-between; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                <span style="color: #94a3b8;">Progress</span>
+                <span id="progressText" style="color: #22d3ee;">0/0</span>
+            </div>
+            <div style="height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden;">
+                <div id="progressFill" style="height: 100%; width: 0%; background: #06b6d4; transition: width 0.3s;"></div>
+            </div>
+        </div>
+    </header>
+
+    <main style="padding: 1.25rem;">
+        <div id="workoutStart"></div>
+        <div id="workoutExercises" style="display: none;"></div>
+        <div id="workoutComplete" style="display: none; text-align: center; padding: 3rem 0;">
+            <div style="font-size: 5rem;">🏆</div>
+            <h2 style="font-size: 2rem; font-weight: 700; margin: 1rem 0;">Workout Complete!</h2>
+            <p style="color: #94a3b8; margin-bottom: 2rem;">Amazing effort!</p>
+            <div style="display: flex; gap: 2rem; justify-content: center; margin-bottom: 2rem;">
+                <div><p style="font-size: 2rem; font-weight: 700; color: #facc15;">⚡ <span id="pointsEarned"></span></p><p style="font-size: 0.875rem; color: #64748b;">Points</p></div>
+                <div><p style="font-size: 2rem; font-weight: 700; color: #22d3ee;"><span id="totalTime"></span></p><p style="font-size: 0.875rem; color: #64748b;">Duration</p></div>
+            </div>
+            <button class="btn" onclick="window.location.href='index.html'">Back to Home</button>
+        </div>
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const type = urlParams.get('type') || 'home';
+        const id = urlParams.get('id') || 'h1';
+        const WORKOUT_DETAILS = {
+            home: {
+                h1: { title: 'Full Body Burn', exercises: [{ name: 'Jumping Jacks', muscle: 'Full Body', sets: 3, reps: 20 }, { name: 'Push-ups', muscle: 'Chest', sets: 3, reps: 15 }, { name: 'Squats', muscle: 'Legs', sets: 3, reps: 20 }, { name: 'Plank', muscle: 'Core', sets: 3, reps: 30 }, { name: 'Lunges', muscle: 'Legs', sets: 3, reps: 12 }, { name: 'Mountain Climbers', muscle: 'Core', sets: 3, reps: 20 }, { name: 'Burpees', muscle: 'Full Body', sets: 3, reps: 10 }, { name: 'Bicycle Crunches', muscle: 'Core', sets: 3, reps: 20 }], duration: 30, points: 150 },
+                h2: { title: 'Core Crusher', exercises: [{ name: 'Crunches', muscle: 'Abs', sets: 3, reps: 25 }, { name: 'Russian Twists', muscle: 'Obliques', sets: 3, reps: 20 }, { name: 'Leg Raises', muscle: 'Lower Abs', sets: 3, reps: 15 }, { name: 'Plank', muscle: 'Core', sets: 3, reps: 45 }, { name: 'Side Plank', muscle: 'Obliques', sets: 2, reps: 30 }, { name: 'Dead Bug', muscle: 'Core', sets: 3, reps: 12 }], duration: 20, points: 100 },
+                h3: { title: 'HIIT Express', exercises: [{ name: 'High Knees', muscle: 'Cardio', sets: 3, reps: 30 }, { name: 'Jump Squats', muscle: 'Legs', sets: 3, reps: 15 }, { name: 'Burpees', muscle: 'Full Body', sets: 3, reps: 10 }, { name: 'Mountain Climbers', muscle: 'Core', sets: 3, reps: 25 }, { name: 'Jumping Lunges', muscle: 'Legs', sets: 3, reps: 12 }], duration: 15, points: 120 },
+                h4: { title: 'Yoga Flow', exercises: [{ name: 'Sun Salutation', muscle: 'Full Body', sets: 3, reps: 5 }, { name: 'Warrior I', muscle: 'Legs', sets: 2, reps: 30 }, { name: 'Warrior II', muscle: 'Legs', sets: 2, reps: 30 }, { name: 'Triangle Pose', muscle: 'Core', sets: 2, reps: 30 }, { name: 'Downward Dog', muscle: 'Full Body', sets: 3, reps: 45 }], duration: 45, points: 80 }
+            },
+            gym: {
+                g1: { title: 'Push Day', exercises: [{ name: 'Bench Press', muscle: 'Chest', sets: 4, reps: 10, weight: 60 }, { name: 'Incline Press', muscle: 'Upper Chest', sets: 3, reps: 12, weight: 20 }, { name: 'Shoulder Press', muscle: 'Shoulders', sets: 4, reps: 10, weight: 40 }, { name: 'Lateral Raises', muscle: 'Side Delts', sets: 3, reps: 15, weight: 10 }, { name: 'Tricep Pushdowns', muscle: 'Triceps', sets: 3, reps: 12, weight: 25 }, { name: 'Dips', muscle: 'Triceps', sets: 3, reps: 12 }], duration: 45, points: 200 },
+                g2: { title: 'Pull Day', exercises: [{ name: 'Deadlift', muscle: 'Back', sets: 4, reps: 8, weight: 100 }, { name: 'Pull-ups', muscle: 'Lats', sets: 4, reps: 10 }, { name: 'Barbell Rows', muscle: 'Back', sets: 4, reps: 10, weight: 60 }, { name: 'Face Pulls', muscle: 'Rear Delts', sets: 3, reps: 15, weight: 20 }, { name: 'Bicep Curls', muscle: 'Biceps', sets: 3, reps: 12, weight: 15 }], duration: 45, points: 200 },
+                g3: { title: 'Leg Day', exercises: [{ name: 'Squats', muscle: 'Quads', sets: 4, reps: 10, weight: 80 }, { name: 'Romanian Deadlift', muscle: 'Hamstrings', sets: 4, reps: 10, weight: 60 }, { name: 'Leg Press', muscle: 'Legs', sets: 4, reps: 12, weight: 120 }, { name: 'Leg Curls', muscle: 'Hamstrings', sets: 3, reps: 12, weight: 40 }, { name: 'Leg Extensions', muscle: 'Quads', sets: 3, reps: 12, weight: 35 }, { name: 'Calf Raises', muscle: 'Calves', sets: 4, reps: 15, weight: 50 }], duration: 50, points: 220 },
+                g4: { title: 'Upper Body', exercises: [{ name: 'Bench Press', muscle: 'Chest', sets: 4, reps: 10, weight: 60 }, { name: 'Barbell Rows', muscle: 'Back', sets: 4, reps: 10, weight: 50 }, { name: 'Overhead Press', muscle: 'Shoulders', sets: 4, reps: 10, weight: 35 }, { name: 'Pull-ups', muscle: 'Lats', sets: 3, reps: 10 }], duration: 55, points: 240 }
+            }
+        };
+        let workout = WORKOUT_DETAILS[type][id];
+        let completedExercises = [];
+        let timerSeconds = 0;
+        let timerInterval = null;
+        document.getElementById('workoutTitle').textContent = workout.title;
+        document.getElementById('workoutSubtitle').textContent = workout.exercises.length + ' exercises';
+        function renderStart() {
+            document.getElementById('workoutStart').innerHTML = `
+                <div class="card">
+                    <h2 style="font-size: 1.125rem; margin-bottom: 1rem;">Workout Details</h2>
+                    <div class="stats-grid">
+                        <div class="stat-item"><div style="font-size: 1.5rem; font-weight: 700;">${workout.exercises.length}</div><div style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem;">Exercises</div></div>
+                        <div class="stat-item"><div style="font-size: 1.5rem; font-weight: 700;">${workout.duration}</div><div style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem;">Minutes</div></div>
+                        <div class="stat-item"><div style="font-size: 1.5rem; font-weight: 700; color: #facc15;">⚡${workout.points}</div><div style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem;">Points</div></div>
+                    </div>
+                </div>
+                ${workout.exercises.map((ex, i) => `
+                    <div class="card" style="display: flex; gap: 1rem;">
+                        <div style="width: 32px; height: 32px; background: #334155; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; font-weight: 700;">${i + 1}</div>
+                        <div><p style="font-weight: 600;">${ex.name}</p><p style="font-size: 0.875rem; color: #94a3b8;">${ex.sets} sets × ${ex.reps} ${ex.weight ? '@' + ex.weight + 'kg' : 'reps'}</p></div>
+                    </div>
+                `).join('')}
+                <button class="btn" style="width: 100%; height: 56px; font-size: 1.125rem;" onclick="startWorkout()">▶️ Start Workout</button>
+            `;
+        }
+        function startWorkout() {
+            document.getElementById('workoutStart').style.display = 'none';
+            document.getElementById('workoutExercises').style.display = 'block';
+            document.getElementById('progressBar').style.display = 'block';
+            timerInterval = setInterval(() => { timerSeconds++; const m = Math.floor(timerSeconds / 60); const s = timerSeconds % 60; document.getElementById('timer').textContent = m.toString().padStart(2, '0') + ':' + s.toString().padStart(2, '0'); }, 1000);
+            renderExercises();
+        }
+        function renderExercises() {
+            const container = document.getElementById('workoutExercises');
+            container.innerHTML = workout.exercises.map((ex, i) => {
+                const done = completedExercises.includes(i);
+                return `<div class="exercise-item ${done ? 'completed' : ''}">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                        <div><h4 style="font-weight: 600; color: ${done ? '#22c55e' : '#fff'};">${ex.name}</h4><p style="font-size: 0.875rem; color: #94a3b8;">${ex.muscle}</p></div>
+                        <button class="btn-icon" style="background: ${done ? '#22c55e' : '#334155'};" onclick="toggle(${i})">✓</button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                        <div class="control-box"><div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.25rem;">Sets</div><div class="control-buttons"><button onclick="adj(${i},'sets',-1)">-</button><span id="sets-${i}" style="font-weight: 700;">${ex.sets}</span><button onclick="adj(${i},'sets',1)">+</button></div></div>
+                        <div class="control-box"><div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.25rem;">Reps</div><div class="control-buttons"><button onclick="adj(${i},'reps',-1)">-</button><span id="reps-${i}" style="font-weight: 700;">${ex.reps}</span><button onclick="adj(${i},'reps',1)">+</button></div></div>
+                        <div class="control-box"><div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.25rem;">Weight</div><div class="control-buttons"><button onclick="adj(${i},'weight',-5)">-</button><span id="weight-${i}" style="font-weight: 700;">${ex.weight||0}</span><button onclick="adj(${i},'weight',5)">+</button></div></div>
+                    </div>
+                </div>`;
+            }).join('');
+            if (completedExercises.length === workout.exercises.length) {
+                container.innerHTML += `<button class="btn" style="width: 100%; height: 56px; background: linear-gradient(135deg, #22c55e, #16a34a);" onclick="complete()">✓ Complete (+${workout.points} pts)</button>`;
+            }
+            updateProgress();
+        }
+        function adj(i, field, delta) { const el = document.getElementById(field + '-' + i); let val = Math.max(0, parseInt(el.textContent) + delta); el.textContent = val; workout.exercises[i][field] = val; }
+        function toggle(i) { if (completedExercises.includes(i)) { completedExercises = completedExercises.filter(x => x !== i); } else { completedExercises.push(i); } renderExercises(); }
+        function updateProgress() { const t = workout.exercises.length; const c = completedExercises.length; document.getElementById('progressText').textContent = c + '/' + t; document.getElementById('progressFill').style.width = (c / t * 100) + '%'; }
+        function complete() {
+            clearInterval(timerInterval);
+            const workouts = JSON.parse(localStorage.getItem('fittrack_workouts') || '[]');
+            workouts.push({ type, name: workout.title, exercises: workout.exercises, duration: Math.round(timerSeconds / 60), points: workout.points, createdAt: new Date().toISOString() });
+            localStorage.setItem('fittrack_workouts', JSON.stringify(workouts));
+            const user = JSON.parse(localStorage.getItem('fittrack_currentUser'));
+            user.totalPoints = (user.totalPoints || 0) + workout.points;
+            user.totalWorkouts = (user.totalWorkouts || 0) + 1;
+            localStorage.setItem('fittrack_currentUser', JSON.stringify(user));
+            const users = JSON.parse(localStorage.getItem('fittrack_users') || '[]');
+            const idx = users.findIndex(u => u.email === user.email);
+            if (idx >= 0) users[idx] = user;
+            localStorage.setItem('fittrack_users', JSON.stringify(users));
+            document.getElementById('workoutExercises').style.display = 'none';
+            document.getElementById('workoutComplete').style.display = 'block';
+            document.getElementById('pointsEarned').textContent = workout.points;
+            const m = Math.floor(timerSeconds / 60); const s = timerSeconds % 60;
+            document.getElementById('totalTime').textContent = m.toString().padStart(2, '0') + ':' + s.toString().padStart(2, '0');
+            document.getElementById('progressBar').style.display = 'none';
+        }
+        renderStart();
+    </script>
+</body>
+</html>

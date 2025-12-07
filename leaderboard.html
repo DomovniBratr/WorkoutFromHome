@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Leaderboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: #020617; color: #fff; max-width: 480px; margin: 0 auto; padding-bottom: 6rem; }
+        .header { position: sticky; top: 0; background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid #334155; padding: 1rem; text-align: center; }
+        .card { background: rgba(15, 23, 42, 0.5); border: 1px solid #334155; border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; transition: all 0.3s ease; }
+        .card:hover { border-color: #06b6d4; transform: translateY(-2px); }
+        .podium { display: flex; align-items: flex-end; justify-content: center; gap: 0.75rem; height: 200px; margin: 2rem 0; }
+        .podium-item { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; transition: all 0.3s ease; }
+        .podium-item:hover { transform: scale(1.05); }
+        .podium-avatar { width: 80px; height: 80px; border-radius: 50%; margin-bottom: 0.5rem; border: 4px solid; transition: all 0.3s ease; }
+        .podium-avatar:hover { transform: scale(1.1); }
+        .podium-item.first .podium-avatar { width: 100px; height: 100px; border-color: #facc15; }
+        .podium-item.second .podium-avatar { border-color: #cbd5e1; }
+        .podium-item.third .podium-avatar { border-color: #fb923c; }
+        .podium-platform { width: 100%; border-radius: 0.75rem 0.75rem 0 0; }
+        .podium-item.first .podium-platform { height: 120px; background: linear-gradient(to top, #ca8a04, #facc15); }
+        .podium-item.second .podium-platform { height: 80px; background: linear-gradient(to top, #64748b, #94a3b8); }
+        .podium-item.third .podium-platform { height: 60px; background: linear-gradient(to top, #c2410c, #f97316); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: rgba(15, 23, 42, 0.95); border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 1rem 0; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; color: #64748b; text-decoration: none; transition: all 0.3s ease; }
+        .nav-item:hover { transform: scale(1.1); }
+        .nav-item.active { color: #22d3ee; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div style="font-size: 3rem;">🏆</div>
+        <h1 style="font-size: 1.25rem; font-weight: 700;">Leaderboard</h1>
+        <p style="font-size: 0.875rem; color: #94a3b8;">Compete with the community</p>
+    </header>
+    <main style="padding: 1.25rem;">
+        <div id="userRankCard"></div>
+        <div id="podium" class="podium"></div>
+        <div id="leaderboardList"></div>
+    </main>
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item"><span style="font-size: 24px;">🏠</span><span style="font-size: 0.75rem;">Home</span></a>
+        <a href="leaderboard.html" class="nav-item active"><span style="font-size: 24px;">🏆</span><span style="font-size: 0.75rem;">Leaderboard</span></a>
+        <a href="posts.html" class="nav-item"><span style="font-size: 24px;">📸</span><span style="font-size: 0.75rem;">Posts</span></a>
+        <a href="profile.html" class="nav-item"><span style="font-size: 24px;">👤</span><span style="font-size: 0.75rem;">Profile</span></a>
+    </nav>
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('fittrack_currentUser') || 'null');
+        if (!currentUser) window.location.href = 'login.html';
+        const users = JSON.parse(localStorage.getItem('fittrack_users') || '[]').filter(u => u.totalPoints > 0).sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+        if (currentUser) {
+            const rank = users.findIndex(u => u.email === currentUser.email) + 1;
+            document.getElementById('userRankCard').innerHTML = `<div class="card" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(37, 99, 235, 0.2)); border-color: rgba(6, 182, 212, 0.3);"><div style="display: flex; align-items: center; justify-content: space-between;"><div style="display: flex; align-items: center; gap: 0.75rem;"><div style="width: 48px; height: 48px; background: linear-gradient(135deg, #06b6d4, #2563eb); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;">#${rank}</div><div><p style="font-weight: 600;">Your Ranking</p><p style="font-size: 0.875rem; color: #94a3b8;">${(currentUser.totalPoints || 0).toLocaleString()} points</p></div></div><div style="color: #fb923c; font-weight: 600;">🔥 ${currentUser.totalWorkouts || 0}</div></div></div>`;
+        }
+        if (users.length >= 3) {
+            const [first, second, third] = users.slice(0, 3);
+            document.getElementById('podium').innerHTML = `
+                <div class="podium-item second"><div style="position: relative;"><img src="${second.avatarUrl}" class="podium-avatar"><div style="position: absolute; bottom: -4px; right: -4px; width: 24px; height: 24px; background: #94a3b8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;">2</div></div><p style="font-weight: 600; font-size: 0.875rem; margin: 0.5rem 0;">${second.nickname || second.name}</p><p style="font-size: 0.75rem; color: #94a3b8;">${(second.totalPoints || 0).toLocaleString()}</p><div class="podium-platform"></div></div>
+                <div class="podium-item first"><span style="position: absolute; top: -28px; left: 50%; transform: translateX(-50%); font-size: 1.5rem;">👑</span><div style="position: relative;"><img src="${first.avatarUrl}" class="podium-avatar"><div style="position: absolute; bottom: -4px; right: -4px; width: 28px; height: 28px; background: #facc15; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.875rem; font-weight: 700; color: #000;">1</div></div><p style="font-weight: 700; font-size: 0.875rem; margin: 0.5rem 0;">${first.nickname || first.name}</p><p style="font-size: 0.75rem; color: #facc15; font-weight: 600;">${(first.totalPoints || 0).toLocaleString()}</p><div class="podium-platform"></div></div>
+                <div class="podium-item third"><div style="position: relative;"><img src="${third.avatarUrl}" class="podium-avatar"><div style="position: absolute; bottom: -4px; right: -4px; width: 24px; height: 24px; background: #fb923c; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;">3</div></div><p style="font-weight: 600; font-size: 0.875rem; margin: 0.5rem 0;">${third.nickname || third.name}</p><p style="font-size: 0.75rem; color: #94a3b8;">${(third.totalPoints || 0).toLocaleString()}</p><div class="podium-platform"></div></div>
+            `;
+        }
+        document.getElementById('leaderboardList').innerHTML = users.slice(3).map((user, i) => {
+            const rank = i + 4; const isMe = currentUser && user.email === currentUser.email;
+            return `<div class="card" style="${isMe ? 'border-color: rgba(6, 182, 212, 0.5);' : ''}"><div style="display: flex; align-items: center; gap: 1rem;"><div style="width: 32px; text-align: center; font-weight: 700; color: #64748b;">#${rank}</div><img src="${user.avatarUrl}" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid #475569;"><div style="flex: 1;"><h4 style="font-weight: 600;">${user.nickname || user.name} ${isMe ? '<span style="color: #22d3ee; font-size: 0.75rem;">(You)</span>' : ''}</h4><div style="font-size: 0.875rem; color: #94a3b8;">🔥 ${user.totalWorkouts || 0} workouts</div></div><div style="text-align: right;"><div style="font-weight: 700; color: #facc15;">⚡ ${(user.totalPoints || 0).toLocaleString()}</div><span style="font-size: 0.75rem; color: #64748b;">points</span></div></div></div>`;
+        }).join('');
+    </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Home</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: #020617; color: #fff; max-width: 480px; margin: 0 auto; padding-bottom: 6rem; }
+        .header { position: sticky; top: 0; background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid #334155; padding: 1rem 1.25rem; }
+        .avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #06b6d4; transition: transform 0.3s ease; }
+        .avatar:hover { transform: scale(1.1); }
+        .card { background: rgba(15, 23, 42, 0.5); border: 1px solid #334155; border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .stat-item { text-align: center; padding: 0.75rem; background: rgba(30, 41, 59, 0.5); border-radius: 0.75rem; transition: all 0.3s ease; }
+        .stat-item:hover { transform: translateY(-4px); background: rgba(6, 182, 212, 0.1); }
+        .tabs { display: flex; gap: 0.75rem; margin: 1.5rem 0; }
+        .tab { flex: 1; padding: 0.75rem; border: none; border-radius: 0.75rem; font-weight: 600; cursor: pointer; background: #1e293b; color: #64748b; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .tab:hover { transform: translateY(-2px); }
+        .tab.active { background: #06b6d4; color: #000; }
+        .workout-card { position: relative; cursor: pointer; padding: 1.25rem; margin-bottom: 1rem; border-radius: 1rem; border: 1px solid; transition: all 0.3s ease; }
+        .workout-card.home { background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(37, 99, 235, 0.2)); border-color: rgba(6, 182, 212, 0.3); }
+        .workout-card.gym { background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(220, 38, 38, 0.2)); border-color: rgba(249, 115, 22, 0.3); }
+        .workout-card:hover { transform: translateY(-6px); box-shadow: 0 12px 24px rgba(6, 182, 212, 0.2); }
+        .workout-card:active { transform: translateY(-2px); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: rgba(15, 23, 42, 0.95); border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 1rem 0; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; color: #64748b; text-decoration: none; transition: all 0.3s ease; }
+        .nav-item:hover { transform: scale(1.1); }
+        .nav-item.active { color: #22d3ee; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .workout-card { animation: slideIn 0.3s ease forwards; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <p style="font-size: 0.875rem; color: #94a3b8;">Welcome back,</p>
+                <h1 id="userName" style="font-size: 1.25rem; font-weight: 700;">Athlete</h1>
+            </div>
+            <img src="" alt="Avatar" class="avatar" id="userAvatar">
+        </div>
+    </header>
+
+    <main style="padding: 1.25rem;">
+        <div class="card" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(37, 99, 235, 0.1)); border-color: rgba(6, 182, 212, 0.2);">
+            <h2 style="font-size: 1rem; margin-bottom: 1rem;">Your Stats</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #facc15;">⚡ <span id="totalPoints">0</span></div>
+                    <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem;">Points</div>
+                </div>
+                <div class="stat-item">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #fb923c;">🔥 <span id="totalWorkouts">0</span></div>
+                    <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem;">Workouts</div>
+                </div>
+                <div class="stat-item">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #22c55e;">📈 <span id="userRank">#-</span></div>
+                    <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem;">Rank</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" id="homeTab" onclick="switchTab('home')">🏠 Home</button>
+            <button class="tab" id="gymTab" onclick="switchTab('gym')">🏋️ Gym</button>
+        </div>
+
+        <div id="workoutsContainer"></div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item active"><span style="font-size: 24px;">🏠</span><span style="font-size: 0.75rem;">Home</span></a>
+        <a href="leaderboard.html" class="nav-item"><span style="font-size: 24px;">🏆</span><span style="font-size: 0.75rem;">Leaderboard</span></a>
+        <a href="posts.html" class="nav-item"><span style="font-size: 24px;">📸</span><span style="font-size: 0.75rem;">Posts</span></a>
+        <a href="profile.html" class="nav-item"><span style="font-size: 24px;">👤</span><span style="font-size: 0.75rem;">Profile</span></a>
+    </nav>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('fittrack_currentUser') || 'null');
+        if (!user) window.location.href = 'login.html';
+        if (user) {
+            document.getElementById('userName').textContent = user.nickname || user.name;
+            document.getElementById('userAvatar').src = user.avatarUrl;
+            document.getElementById('totalPoints').textContent = (user.totalPoints || 0).toLocaleString();
+            document.getElementById('totalWorkouts').textContent = user.totalWorkouts || 0;
+            const users = JSON.parse(localStorage.getItem('fittrack_users') || '[]').filter(u => u.totalPoints > 0).sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+            const rank = users.findIndex(u => u.email === user.email) + 1;
+            document.getElementById('userRank').textContent = rank > 0 ? '#' + rank : '#-';
+        }
+        const WORKOUTS = {
+            home: [
+                { id: 'h1', title: 'Full Body Burn', exercises: 8, duration: 30, points: 150 },
+                { id: 'h2', title: 'Core Crusher', exercises: 6, duration: 20, points: 100 },
+                { id: 'h3', title: 'HIIT Express', exercises: 5, duration: 15, points: 120 },
+                { id: 'h4', title: 'Yoga Flow', exercises: 10, duration: 45, points: 80 }
+            ],
+            gym: [
+                { id: 'g1', title: 'Push Day', exercises: 6, duration: 45, points: 200 },
+                { id: 'g2', title: 'Pull Day', exercises: 6, duration: 45, points: 200 },
+                { id: 'g3', title: 'Leg Day', exercises: 7, duration: 50, points: 220 },
+                { id: 'g4', title: 'Upper Body', exercises: 8, duration: 55, points: 240 }
+            ]
+        };
+        let currentType = 'home';
+        function switchTab(type) {
+            currentType = type;
+            document.getElementById('homeTab').classList.toggle('active', type === 'home');
+            document.getElementById('gymTab').classList.toggle('active', type === 'gym');
+            renderWorkouts();
+        }
+        function renderWorkouts() {
+            const container = document.getElementById('workoutsContainer');
+            const workouts = WORKOUTS[currentType];
+            container.innerHTML = workouts.map(w => `
+                <div class="workout-card ${currentType}" onclick="location.href='workout.html?type=${currentType}&id=${w.id}'">
+                    <div style="position: relative; z-index: 10;">
+                        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.75rem; background: ${currentType === 'home' ? 'rgba(6, 182, 212, 0.2)' : 'rgba(249, 115, 22, 0.2)'}; color: ${currentType === 'home' ? '#22d3ee' : '#fb923c'};">
+                            ${currentType === 'home' ? '🏠 HOME' : '🏋️ GYM'}
+                        </div>
+                        <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">${w.title}</h3>
+                        <p style="color: #94a3b8; font-size: 0.875rem; margin-bottom: 1rem;">${w.exercises} exercises</p>
+                        <div style="display: flex; gap: 1rem;">
+                            <span style="color: #cbd5e1; font-size: 0.875rem;">⏱️ ${w.duration} min</span>
+                            <span style="color: #facc15; font-size: 0.875rem; font-weight: 600;">⚡ ${w.points} pts</span>
+                        </div>
+                    </div>
+                    <div style="position: absolute; top: 1rem; right: 1rem; color: ${currentType === 'home' ? '#22d3ee' : '#fb923c'}; font-size: 1.5rem;">→</div>
+                </div>
+            `).join('');
+        }
+        renderWorkouts();
+    </script>
+</body>
+</html>
